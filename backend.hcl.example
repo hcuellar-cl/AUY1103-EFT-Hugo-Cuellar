@@ -1,0 +1,12 @@
+# Copie este archivo a 'backend.hcl' (excluido de Git) o genérelo con:
+#   terraform -chdir=backend-setup output -raw backend_hcl_content > backend.hcl
+#
+# Luego inicialice el módulo raíz con:
+#   terraform init -backend-config=backend.hcl -migrate-state
+
+bucket         = "auy1103-eft-tfstate-reemplazar"
+key            = "eft-plataforma/terraform.tfstate"
+region         = "us-east-1"
+encrypt        = true
+use_lockfile   = true
+dynamodb_table = "auy1103-eft-tfstate-locks-reemplazar"
