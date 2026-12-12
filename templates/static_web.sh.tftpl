@@ -1,0 +1,33 @@
+#!/bin/bash
+set -e
+
+apt-get update -y
+apt-get install -y apache2
+systemctl enable apache2
+systemctl start apache2
+
+HOSTNAME_LOCAL=$(hostname)
+
+cat <<'HTML' > /var/www/html/index.html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Sitio Web Estático - Ambiente ${ambiente}</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; margin-top: 50px; background-color: #f8f9fa; color: #212529; }
+    .card { display: inline-block; padding: 30px 45px; background: #ffffff; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+    .badge { display: inline-block; padding: 6px 14px; background: #0056b3; color: #ffffff; border-radius: 4px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Plataforma Web Corporativa — ${proyecto}</h1>
+    <p><span class="badge">AMBIENTE: ${ambiente}</span></p>
+    <h2>Integrantes: ${integrantes}</h2>
+    <p>Prefijo de Recursos: <code>${prefijo}</code></p>
+    <p>Estado del Servicio: Operativo (Apache2 en Ubuntu 24.04 LTS)</p>
+  </div>
+</body>
+</html>
+HTML
