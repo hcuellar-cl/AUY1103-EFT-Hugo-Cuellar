@@ -1,24 +1,22 @@
-# Runbook de Ejecución Presencial — Sala F204
+# Runbook de Despliegue y Validación en Laboratorio
 
 **Asignatura:** AUY1103 — Infraestructura como Código I  
-**Docente:** Juan Carlos Aguirre Melo  
-**Fecha y horario:** martes 15 de diciembre de 2026 · **19:01 a 22:30 h** (3 h 29 min) · **Sala F204**  
-**Modalidad:** Ejecución práctica individual con presentación y entrega de evidencias en sala.
+**Entorno objetivo:** AWS Academy Learner Lab + Terraform CLI (`>= 1.6.0`)
 
 ---
 
-## 0. Pre-chequeo Previo al Examen (Antes de las 19:00 h)
+## 0. Prerrequisitos
 
-1. Confirmar que el repositorio público está accesible sin autenticación:
+1. Confirmar acceso al repositorio público:
    `https://github.com/hcuellar-cl/AUY1103-EFT-Hugo-Cuellar`
-2. Iniciar **AWS Academy Learner Lab** y verificar luz verde (*AWS Details → AWS CLI*).
+2. Iniciar **AWS Academy Learner Lab** y verificar sesión activa (*AWS Details → AWS CLI*).
 3. Guardar las credenciales temporales de la sesión en un archivo local fuera del repositorio (por ejemplo `../credentials.env`) y cargarlas sin exponerlas:
    ```bash
    export AWS_SHARED_CREDENTIALS_FILE="$PWD/../credentials.env"
    aws sts get-caller-identity --query 'Arn' --output text
    ```
-   *(En Linux/Windows de sala también puede exportarse `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` y `AWS_SESSION_TOKEN` directamente en la terminal).*
-4. Verificar versiones de herramientas en la estación de laboratorio:
+   *(También pueden exportarse `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` y `AWS_SESSION_TOKEN` directamente en la terminal).*
+4. Verificar versiones de herramientas instaladas:
    ```bash
    terraform version   # >= 1.6.0 (en Ubuntu: sudo snap install terraform --classic)
    aws --version
@@ -27,17 +25,16 @@
 
 ---
 
-## 1. Cronograma Táctico (3 h 29 min · 19:01–22:30 h)
+## 1. Fases del Flujo Operativo
 
-| Bloque | Horario | Duración | Objetivo Operativo |
-|---|---|---:|---|
-| **B1 · Arranque y Clonado** | 19:01–19:15 | 14 min | Iniciar AWS Academy, exportar credenciales, clonar repo, ejecutar `terraform test` offline (12/12). |
-| **B2 · Bootstrap Backend Remoto** | 19:15–19:30 | 15 min | Desplegar `backend-setup/` (S3 versionado + AES256 + bloqueo) y generar `backend.hcl` local. |
-| **B3 · Ítem I (Despliegue `dev`)** | 19:30–20:10 | 40 min | Inicializar con backend S3, `plan`/`apply` con `env/dev.tfvars`, verificar ALB Web, ALB API Docker, RDS, SSM y CloudWatch. |
-| **B4 · Ítem II (4 Ambientes y Overrides)** | 20:10–20:55 | 45 min | Validar planes `qa`, `staging` y `prod`; demostrar parametrización de tamaño EC2/RDS, región alternativa y política de seguridad en vivo. |
-| **B5 · Persistencia RDS + Drift + Debugging** | 20:55–21:40 | 45 min | Ejecutar ciclo de persistencia RDS (`test_rds.py` → snapshot → restauración) y ejercicio controlado de detección/corrección de *drift*. |
-| **B6 · Presentación y Evidencias** | 21:40–22:10 | 30 min | Exhibir ejecución, arquitectura, estado remoto, módulos, funciones y pruebas al docente; consolidar evidencias solicitadas. |
-| **B7 · Desmantelamiento Seguro** | 22:10–22:30 | 20 min | Ejecutar `terraform destroy` del stack principal y luego `terraform destroy` en `backend-setup/`; confirmar 0 recursos residuales. |
+| Fase | Objetivo Operativo |
+|---|---|
+| **Fase 1 · Clonado y Pruebas Offline** | Clonar el repositorio, revisar historial `v1.0-base-ep3` → `v2.0-eft-final` y validar la suite `terraform test` (12/12 sin costo). |
+| **Fase 2 · Bootstrap Backend Remoto** | Desplegar `backend-setup/` (S3 versionado + AES256 + bloqueo) y generar `backend.hcl` local. |
+| **Fase 3 · Despliegue Ambiente `dev`** | Inicializar con backend S3, ejecutar `plan`/`apply` con `env/dev.tfvars` y verificar ALB Web, ALB API Docker, RDS, SSM y CloudWatch. |
+| **Fase 4 · Multi-Ambiente y Overrides** | Comparar planes `qa`, `staging` y `prod`; demostrar parametrización de tamaño EC2/RDS, región alternativa y políticas de seguridad. |
+| **Fase 5 · Persistencia RDS y *Drift*** | Ejecutar ciclo de persistencia RDS (`test_rds.py` → snapshot → restauración) y ejercicio de detección/corrección de *drift*. |
+| **Fase 6 · Desmantelamiento Seguro** | Ejecutar `terraform destroy` del stack principal y luego `terraform destroy` en `backend-setup/`; confirmar 0 recursos residuales. |
 
 ---
 
@@ -49,7 +46,7 @@
 git clone https://github.com/hcuellar-cl/AUY1103-EFT-Hugo-Cuellar.git
 cd AUY1103-EFT-Hugo-Cuellar
 
-# Inspeccionar evolución Ítem I (v1.0-base-ep3) -> Ítem II (v2.0-eft-final)
+# Inspeccionar evolución v1.0-base-ep3 -> v2.0-eft-final
 git log --oneline --decorate
 
 # Validación offline inicial
@@ -75,7 +72,7 @@ cd ..
 terraform init -backend-config=backend.hcl -reconfigure
 ```
 
-### Paso 3 — Desplegar Ambiente `dev` (Ítem I + Nuevos Objetos)
+### Paso 3 — Desplegar Ambiente `dev`
 
 ```bash
 terraform plan -var-file="env/dev.tfvars" -out="dev.tfplan"
@@ -110,7 +107,7 @@ python3 scripts/test_rds.py
 terraform plan -var-file="env/dev.tfvars"
 ```
 
-### Paso 5 — Validación Multi-Ambiente (4 Ambientes) y Parametrizaciones (Ítem II)
+### Paso 5 — Validación Multi-Ambiente (4 Ambientes) y Parametrizaciones
 
 ```bash
 # Comparar planes en los cuatro ambientes (sin aplicar costos innecesarios en qa/staging/prod)
@@ -150,7 +147,7 @@ python3 scripts/test_rds.py
 
 ### Paso 7 — Desmantelamiento Manual al Finalizar la Sesión
 
-> Ejecutar **siempre de forma manual** al concluir la evaluación para evitar consumo de presupuesto del Learner Lab:
+> Ejecutar **siempre de forma manual** al concluir las pruebas para evitar consumo de presupuesto en AWS Academy Learner Lab:
 
 ```bash
 # 1. Destruir la plataforma principal sin snapshot residual en dev
@@ -166,7 +163,7 @@ rm -f backend.hcl dev.tfplan .rds_last_password
 
 ---
 
-## 3. Checklist Rápido de Evidencias para Entregar en Sala
+## 3. Checklist de Verificación y Evidencias
 
 - [ ] Salida de `terraform test -verbose` (`12 passed, 0 failed`).
 - [ ] Evidencia del bucket S3 de estado remoto (`aws s3 ls s3://<bucket>/eft-plataforma/`) y versionado habilitado.
@@ -175,4 +172,4 @@ rm -f backend.hcl dev.tfplan .rds_last_password
 - [ ] Lectura de parámetros en AWS SSM Parameter Store y retención en CloudWatch Logs.
 - [ ] Comparativa de planes para `dev`, `qa`, `staging` y `prod`, más demostración de *override* de instancia, región y política de seguridad.
 - [ ] Evidencia de detección y resolución de *drift* (`terraform plan -refresh-only` → `terraform apply` → `No changes`; ver [DRIFT_Y_DEBUGGING.md](DRIFT_Y_DEBUGGING.md)).
-- [ ] Confirmación final de `Destroy complete!` al cierre de la jornada.
+- [ ] Confirmación final de `Destroy complete!` al cierre de las pruebas.

@@ -98,7 +98,7 @@
       <mxCell id="l_obs" value="logs &amp; SSM config" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontColor=#E7157B;fillColor=#FFFFFF;strokeColor=none;" vertex="1" parent="1">
         <mxGeometry x="740" y="368" width="102" height="16" as="geometry"/>
       </mxCell>
-      <mxCell id="ico_op" value="&lt;b&gt;Operador · Sala F204&lt;/b&gt;&lt;br&gt;Terraform CLI + tfdrive" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#232F3E;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.users;" vertex="1" parent="1">
+      <mxCell id="ico_op" value="&lt;b&gt;Operador IaC&lt;/b&gt;&lt;br&gt;Terraform CLI + tfdrive" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#232F3E;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.users;" vertex="1" parent="1">
         <mxGeometry x="168" y="24" width="54" height="54" as="geometry"/>
       </mxCell>
       <mxCell id="ico_inet" value="&lt;b&gt;Internet&lt;/b&gt;&lt;br&gt;Usuarios y Pruebas curl" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#232F3E;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.internet;" vertex="1" parent="1">

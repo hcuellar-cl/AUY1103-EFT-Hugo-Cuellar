@@ -192,6 +192,6 @@ terraform plan -var-file="env/qa.tfvars" \
 
 ## 8. Gestión de *Drift*, *Debugging* y Verificación Automatizada
 
-- **Guía paso a paso de laboratorio (Sala F204):** [docs/RUNBOOK_LABORATORIO.md](docs/RUNBOOK_LABORATORIO.md).
+- **Guía paso a paso de despliegue y validación en laboratorio:** [docs/RUNBOOK_LABORATORIO.md](docs/RUNBOOK_LABORATORIO.md).
 - **Protocolo de *drift* y catálogo de 5 incidencias reales de *debugging*:** [docs/DRIFT_Y_DEBUGGING.md](docs/DRIFT_Y_DEBUGGING.md).
 - **Suite declarativa offline (`tests/ambientes.tftest.hcl`):** validada con `terraform test` (**12 escenarios aprobados, 0 fallos**), cubriendo `dev`, `qa`, `staging`, `prod`, *override* de instancia y región (`us-west-2`), *override* de políticas de seguridad, persistencia/restauración RDS y 5 casos de rechazo esperado (`ambiente`, `región`, `CIDR`, `t3.micro` en `prod` y SSH `0.0.0.0/0` en `prod`).
