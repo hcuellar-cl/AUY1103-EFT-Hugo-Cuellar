@@ -6,8 +6,6 @@ apt-get install -y apache2
 systemctl enable apache2
 systemctl start apache2
 
-HOSTNAME_LOCAL=$(hostname)
-
 cat <<'HTML' > /var/www/html/index.html
 <!DOCTYPE html>
 <html lang="es">
@@ -24,7 +22,8 @@ cat <<'HTML' > /var/www/html/index.html
   <div class="card">
     <h1>Plataforma Web Corporativa — ${proyecto}</h1>
     <p><span class="badge">AMBIENTE: ${ambiente}</span></p>
-    <h2>Integrantes: ${integrantes}</h2>
+    <h2>Responsable: ${integrantes}</h2>
+    <p>Región: <code>${region}</code> | Instancia: <code>${instance_type}</code></p>
     <p>Prefijo de Recursos: <code>${prefijo}</code></p>
     <p>Estado del Servicio: Operativo (Apache2 en Ubuntu 24.04 LTS)</p>
   </div>
