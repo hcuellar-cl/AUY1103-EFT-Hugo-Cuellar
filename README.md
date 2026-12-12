@@ -29,7 +29,7 @@ La plataforma descompone la infraestructura en capas coherentes y reutilizables:
 El historial de Git preserva de forma trazable la transición desde el portafolio base hasta la versión optimizada:
 
 - **Etiqueta `v1.0-base-ep3`:** base funcional individualizada de 3 ambientes (`dev`, `qa`, `prod`).
-- **Etiqueta `v2.0-eft-final` (`main`):** arquitectura refactorizada por dominio con backend remoto S3, módulo `./modules/seguridad`, 4 ambientes (`staging`), parametrización de instancias/regiones/seguridad, nuevos objetos (SSM, CloudWatch, EBS `gp3` cifrado) y suite de 12 pruebas automatizadas.
+- **Etiqueta `v2.0-eft-final` (`main`):** arquitectura refactorizada por dominio con backend remoto S3, módulo `./modules/seguridad`, 4 ambientes (`staging`), parametrización de instancias/regiones/seguridad, nuevos objetos (SSM, CloudWatch, EBS `gp3` cifrado) y suite de 12 pruebas declarativas con `terraform test`.
 
 ```text
 .
@@ -38,7 +38,7 @@ El historial de Git preserva de forma trazable la transición desde el portafoli
 │   ├── variables.tf
 │   ├── outputs.tf
 │   └── README.md
-├── docs/                           # Diagrama draw.io, PNG 300 DPI y runbooks operativos
+├── docs/                           # Diagrama de arquitectura (draw.io/PNG) y runbooks operativos
 │   ├── arquitectura_eft.drawio.xml
 │   ├── arquitectura_eft.png
 │   ├── DRIFT_Y_DEBUGGING.md
@@ -190,7 +190,7 @@ terraform plan -var-file="env/qa.tfvars" \
 
 ---
 
-## 8. Gestión de *Drift*, *Debugging* y Verificación Automatizada
+## 8. Gestión de *Drift*, *Debugging* y Pruebas Declarativas
 
 - **Guía paso a paso de despliegue y validación en laboratorio:** [docs/RUNBOOK_LABORATORIO.md](docs/RUNBOOK_LABORATORIO.md).
 - **Protocolo de *drift* y catálogo de 5 incidencias reales de *debugging*:** [docs/DRIFT_Y_DEBUGGING.md](docs/DRIFT_Y_DEBUGGING.md).
@@ -198,9 +198,17 @@ terraform plan -var-file="env/qa.tfvars" \
 
 ---
 
-## 9. Evidencias de Simulación Automatizada en AWS Academy
+## 9. Evidencias de Despliegue y Validación en AWS Academy
 
-La carpeta [`evidencias/`](evidencias/REGISTRO_EVIDENCIAS.md) contiene las 11 capturas nativas (6 de terminal Ghostty en `2100×1570 px` y 5 de la Consola AWS en modo claro en `3200×1800 px`, `300 DPI`, con redacción de identidad de cuenta) correspondientes a una ejecución real completa en **AWS Academy Learner Lab (`us-east-1`)** (**47 recursos** aprovisionados en `dev`, backend remoto S3 + DynamoDB, verificación de servicios web/Docker/RDS/CloudWatch/SSM, planes de los 4 ambientes + *overrides* y remediación de *drift* en vivo):
+La carpeta [`evidencias/`](evidencias/REGISTRO_EVIDENCIAS.md) documenta el despliegue real completo sobre **AWS Academy Learner Lab (`us-east-1`)** y los comandos ejecutados en cada etapa:
+
+1. **Validación y pruebas declarativas:** `terraform fmt -check -recursive && terraform validate && terraform test` (12/12 escenarios aprobados).
+2. **Backend remoto S3 y bloqueo:** aprovisionamiento con `backend-setup/` y verificación con `aws s3 ls`, `aws s3api get-bucket-versioning`, `get-bucket-encryption`, `get-public-access-block` y `aws dynamodb describe-table`.
+3. **Despliegue de `dev` (47 recursos) y salidas:** `terraform plan -var-file="env/dev.tfvars" -out="dev.tfplan"`, `terraform apply "dev.tfplan"`, `terraform state list` y `terraform output`.
+4. **Verificación funcional de servicios:** pruebas HTTP con `curl` sobre el ALB Web (Apache2) y balanceo Round Robin sobre el ALB API (contenedores Docker), conexión e inserción en RDS MySQL 8.0 mediante `python3 scripts/test_rds.py` y auditoría de retención con `aws logs describe-log-groups`.
+5. **Planes de los 4 ambientes, *overrides* y salvaguardas:** `terraform workspace select -or-create` y `terraform plan` para `qa` (49 recursos), `staging` (56 recursos) y `prod` (65 recursos), parametrización de región (`us-west-2`) y tamaños (`t3.medium` / `db.t3.medium`), y rechazo esperado de `t3.micro` en `prod`.
+6. **Detección y corrección de *drift*:** inyección de regla TCP/8080 en `sg_alb_web` con `aws ec2 authorize-security-group-ingress`, detección mediante `terraform plan -refresh-only`, remediación con `terraform apply` y comprobación de idempotencia (`No changes`).
+7. **Verificación en la Consola AWS:** estado operativo de instancias EC2, Application Load Balancers, RDS MySQL 8.0, objeto `terraform.tfstate` en S3 y parámetros en AWS SSM Parameter Store.
 
 | Validación y Pruebas (`12/12`) | Backend Remoto S3 + Locking |
 |---|---|
