@@ -195,3 +195,33 @@ terraform plan -var-file="env/qa.tfvars" \
 - **Guía paso a paso de despliegue y validación en laboratorio:** [docs/RUNBOOK_LABORATORIO.md](docs/RUNBOOK_LABORATORIO.md).
 - **Protocolo de *drift* y catálogo de 5 incidencias reales de *debugging*:** [docs/DRIFT_Y_DEBUGGING.md](docs/DRIFT_Y_DEBUGGING.md).
 - **Suite declarativa offline (`tests/ambientes.tftest.hcl`):** validada con `terraform test` (**12 escenarios aprobados, 0 fallos**), cubriendo `dev`, `qa`, `staging`, `prod`, *override* de instancia y región (`us-west-2`), *override* de políticas de seguridad, persistencia/restauración RDS y 5 casos de rechazo esperado (`ambiente`, `región`, `CIDR`, `t3.micro` en `prod` y SSH `0.0.0.0/0` en `prod`).
+
+---
+
+## 9. Evidencias de Simulación Automatizada en AWS Academy
+
+La carpeta [`evidencias/`](evidencias/REGISTRO_EVIDENCIAS.md) contiene las 11 capturas nativas (6 de terminal Ghostty en `2100×1570 px` y 5 de la Consola AWS en modo claro en `3200×1800 px`, `300 DPI`, con redacción de identidad de cuenta) correspondientes a una ejecución real completa en **AWS Academy Learner Lab (`us-east-1`)** (**47 recursos** aprovisionados en `dev`, backend remoto S3 + DynamoDB, verificación de servicios web/Docker/RDS/CloudWatch/SSM, planes de los 4 ambientes + *overrides* y remediación de *drift* en vivo):
+
+| Validación y Pruebas (`12/12`) | Backend Remoto S3 + Locking |
+|---|---|
+| ![Validación y tests offline](evidencias/01_validacion_y_tests_offline.png) | ![Backend remoto S3 y DynamoDB](evidencias/02_backend_remoto_s3.png) |
+
+| Salidas y Módulos en `dev` | Servicios Web, Docker, RDS y CloudWatch |
+|---|---|
+| ![Estado y salidas dev](evidencias/03_estado_y_salidas_dev.png) | ![Servicios en vivo](evidencias/04_servicios_web_docker_rds_ssm.png) |
+
+| Planes 4 Ambientes y *Overrides* | Detección y Remediación de *Drift* |
+|---|---|
+| ![Planes multi-ambiente y overrides](evidencias/05_planes_4_ambientes_y_overrides.png) | ![Drift detección y remediación](evidencias/06_drift_deteccion_y_remediacion.png) |
+
+| Consola AWS — Instancias EC2 | Consola AWS — Application Load Balancers |
+|---|---|
+| ![AWS EC2 Running](evidencias/07_aws_ec2_instancias.png) | ![AWS ALB Active](evidencias/08_aws_alb_balanceadores.png) |
+
+| Consola AWS — RDS MySQL 8.0 | Consola AWS — S3 Backend (`tfstate`) |
+|---|---|
+| ![AWS RDS Available](evidencias/09_aws_rds_mysql.png) | ![AWS S3 tfstate](evidencias/10_aws_s3_backend_estado.png) |
+
+| Consola AWS — SSM Parameter Store | Registro Completo |
+|---|---|
+| ![AWS SSM Parameter Store](evidencias/11_aws_ssm_parametros.png) | Ver trazabilidad completa con marcas de tiempo UTC en [evidencias/REGISTRO_EVIDENCIAS.md](evidencias/REGISTRO_EVIDENCIAS.md). |
