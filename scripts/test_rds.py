@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""
+Script auxiliar para verificar conectividad y persistencia en RDS MySQL 8.0.
+Permite insertar un registro antes de ejecutar terraform destroy y confirmar su
+preservación al restaurar la base de datos desde el snapshot final.
+"""
+import os
+import subprocess
+import sys
+
+try:
+    import pymysql
+except ImportError:
+    print("[-] Módulo pymysql no encontrado. Instálelo con: pip3 install pymysql")
+    sys.exit(1)
+
+
+def get_terraform_output(name):
+    env_override = os.environ.get(f"TF_OUT_{name.upper()}")
+    if env_override:
+        return env_override.strip()
+
+    for cmd in ["terraform", "/opt/homebrew/bin/terraform", "tofu"]:
+        try:
+            return subprocess.check_output(
+                [cmd, "output", "-raw", name],
+                stderr=subprocess.DEVNULL,
+            ).decode().strip()
+        except Exception:
+            continue
+    raise RuntimeError(f"No se pudo recuperar el output '{name}'.")
+
+
+def main():
+    print("=" * 64)
+    print("  VERIFICACIÓN DE CONECTIVIDAD Y PERSISTENCIA EN RDS MYSQL 8.0")
+    print("=" * 64)
+
+    endpoint = get_terraform_output("rds_address")
+    tf_password = get_terraform_output("db_password")
+    prefijo = get_terraform_output("prefijo_recursos")
+
+    print(f"[*] Prefijo   : {prefijo}")
+    print(f"[*] Host RDS  : {endpoint}")
+    print("[*] Puerto    : 3306 | Usuario: adminuser | BD: appdb")
+
+    try:
+        conn = pymysql.connect(
+            host=endpoint,
+            user="adminuser",
+            password=tf_password,
+            database="appdb",
+            port=3306,
+            connect_timeout=10,
+        )
+        print("[+] Conexión establecida exitosamente.\n")
+
+        with conn.cursor() as cursor:
+            cursor.execute(
+                """
+                CREATE TABLE IF NOT EXISTS persistencia_rds (
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    ambiente VARCHAR(20),
+                    prefijo VARCHAR(60),
+                    estado VARCHAR(80),
+                    fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                );
+                """
+            )
+            cursor.execute("SELECT id, ambiente, prefijo, estado, fecha_registro FROM persistencia_rds;")
+            rows = cursor.fetchall()
+
+            if not rows:
+                print("[*] Tabla vacía. Insertando registro inicial...")
+                cursor.execute(
+                    """
+                    INSERT INTO persistencia_rds (ambiente, prefijo, estado)
+                    VALUES ('DEV', %s, 'Registro persistente previo a destroy');
+                    """,
+                    (prefijo,),
+                )
+                conn.commit()
+                cursor.execute("SELECT id, ambiente, prefijo, estado, fecha_registro FROM persistencia_rds;")
+                rows = cursor.fetchall()
+            else:
+                print("[+] Registro previo detectado. Comparar ID y fecha con la consulta original.")
+
+            print("\nCONSULTA SQL: SELECT * FROM persistencia_rds;")
+            print("-" * 78)
+            print(f"| {'ID':<2} | {'AMBIENTE':<8} | {'PREFIJO':<22} | {'ESTADO':<35} | FECHA |")
+            print("-" * 78)
+            for r in rows:
+                print(f"| {r[0]:<2} | {r[1]:<8} | {r[2]:<22} | {r[3]:<35} | {r[4]} |")
+            print("-" * 78)
+            print(f"[+] Total de registros almacenados: {len(rows)}")
+
+        conn.close()
+    except Exception as exc:
+        print(f"[-] Error de conexión a RDS MySQL: {exc}")
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,38 @@
+# Terraform state, caches, plans & sensitive overrides
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+backend.hcl
+terraform.tfvars
+terraform.tfvars.json
+*.auto.tfvars
+*.auto.tfvars.json
+terraform.log
+*.log
+
+# Credentials & keys (never commit)
+credentials.env
+*.env
+.env*
+*.pem
+*.key
+.rds_last_password
+
+# Python & OS artifacts
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+Thumbs.db
+
+# Large raw recordings
+*.mp4
+*.mov
+*.mkv
